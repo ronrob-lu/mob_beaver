@@ -3,9 +3,16 @@ local path = minetest.get_modpath("mob_beaver")
 local mob_beaver_dams = {} -- Localize global state
 
 mobs:register_mob("mob_beaver:beaver", {
+	stepheight = 0.5,
 	type = "animal",
-	passive = false, -- semi-hostile/defensive
+	passive = false,
+	attack_type = "dogfight",
 	group_attack = true,
+	owner_loyal = true,
+	attack_npcs = false,
+	reach = 1.5,
+	damage = 2,
+	attack_chance = 90,
 	hp_min = 15,
 	hp_max = 25,
 	armor = 100,
@@ -17,20 +24,25 @@ mobs:register_mob("mob_beaver:beaver", {
 	},
 	visual_size = {x = 0.2, y = 0.2},
 	makes_footstep_sound = true,
-	sounds = {}, -- Add sounds if necessary
+	sounds = {},
+	walk_chance = 5,
 	walk_velocity = 1,
 	run_velocity = 2,
 	jump = true,
 	jump_height = 1.26,
-	stepheight = 0.5,
 	fly = true,
 	fly_in = {"default:water_source", "default:river_water_source", "mcl_core:water_source", "mcl_core:river_water"},
 	fall_speed = -10,
 	fall_damage = true,
+	follow = {"default:stick", "mcl_core:stick", "group:wood"},
+	view_range = 15,
+	drops = {
+		{name = "mobs:meat_raw", chance = 2, min = 1, max = 3}
+	},
 	water_damage = 0,
 	lava_damage = 5,
 	light_damage = 0,
-
+	fear_height = 3,
 	animation = {
 		speed_normal = 40,
 		speed_run = 40,
@@ -40,7 +52,6 @@ mobs:register_mob("mob_beaver:beaver", {
 		walk_end = 965,
 		run_start = 940,
 		run_end = 965,
-		-- Custom animations mapped
 		gnaw_start = 610,
 		gnaw_end = 920,
 		gnaw_speed = 40,
@@ -49,26 +60,15 @@ mobs:register_mob("mob_beaver:beaver", {
 		swim_speed = 20,
 		jump_start = 1020,
 		jump_end = 1055,
-		attack_start = 1045,
-		attack_end = 1060,
+		punch_start = 1045,
+		punch_end = 1060,
 	},
 
-	follow = {"default:stick", "mcl_core:stick", "group:wood"},
-	view_range = 15,
-	fear_height = 3,
-
-	on_breed = function(parent1, parent2)
-		-- Custom breeding logic if needed, fallback to default mobs_redo behavior is fine.
+	on_rightclick = function(self, clicker)
+		if mobs:feed_tame(self, clicker, 20, true, true) then return end
+		if mobs:protect(self, clicker) then return end
+		if mobs:capture_mob(self, clicker, 0, 5, 50, false, nil) then return end
 	end,
-
-	catch_up = false,
-
-	-- Catching logic
-	capture = {
-		net = true,
-		magic_lasso = true,
-		lasso = true
-	},
 
 	-- Beaver eats grass
 	replace_rate = 10,
@@ -369,26 +369,20 @@ mobs:register_mob("mob_beaver:beaver", {
 		return true
 	end,
 
-	-- Combat
-	attack_type = "dogfight",
-	damage = 2,
-	reach = 1.5,
-
-	-- Note: group defense handled natively by group_attack = true
-
-	-- Spawning logic (handled below)
 })
 
 mobs:register_egg("mob_beaver:beaver", "Beaver", "default_wood.png", 1)
 
-mobs:spawn({
-	name = "mob_beaver:beaver",
-	nodes = {"default:dirt_with_grass", "default:dirt", "mcl_core:dirt_with_grass", "mcl_core:dirt"},
-	neighbors = {"default:river_water_source", "mcl_core:river_water"},
-	min_light = 10,
-	interval = 60,
-	chance = 15000,
-	min_height = -31000,
-	max_height = 31000,
-	day_toggle = true,
-})
+if not mobs.custom_spawn_animal then
+	mobs:spawn({
+		name = "mob_beaver:beaver",
+		nodes = {"default:dirt_with_grass", "default:dirt", "mcl_core:dirt_with_grass", "mcl_core:dirt"},
+		neighbors = {"default:river_water_source", "mcl_core:river_water"},
+		min_light = 10,
+		interval = 60,
+		chance = 15000,
+		min_height = -31000,
+		max_height = 31000,
+		day_toggle = true,
+	})
+end

@@ -78,11 +78,11 @@ mobs:register_mob("mob_beaver:beaver", {
 	do_custom = function(self, dtime)
 		-- Only run custom logic if not attacking and not breeding/following
 		if self.state == "attack" or self.state == "runaway" or self.following or self.state == "flop" then
-			return false
+			return true
 		end
 
 		local pos = self.object:get_pos()
-		if not pos then return false end
+		if not pos then return true end
 
 		-- Initialize custom state if needed
 		if not self.beaver_state then
@@ -101,7 +101,7 @@ mobs:register_mob("mob_beaver:beaver", {
 					self.beaver_state = "seeking_tree"
 				end
 			end
-			return false -- let standard AI do stuff
+			return true -- let standard AI do stuff
 
 		elseif self.beaver_state == "seeking_tree" then
 			if not self.target_tree then
@@ -132,16 +132,16 @@ mobs:register_mob("mob_beaver:beaver", {
 						else
 							self.beaver_state = "idle"
 							self.anim = nil
-							return true
+							return false
 						end
 					else
 						-- No trees found, go back to idle
 						self.beaver_state = "idle"
 						self.anim = nil
-						return true
+						return false
 					end
 				else
-					return true
+					return false
 				end
 			end
 
@@ -175,7 +175,7 @@ mobs:register_mob("mob_beaver:beaver", {
 					self.anim = "walk"
 				end
 			end
-			return true -- stop standard movement AI
+			return false -- stop standard movement AI
 
 		elseif self.beaver_state == "gnawing" then
 			-- Stop moving
@@ -219,7 +219,7 @@ mobs:register_mob("mob_beaver:beaver", {
 				self.target_tree = nil
 				self.gnaw_timer = 0
 			end
-			return true
+			return false
 
 		elseif self.beaver_state == "building_dam" then
 			if not self.carried_log then
@@ -363,10 +363,10 @@ mobs:register_mob("mob_beaver:beaver", {
 					end
 				end
 			end
-			return true
+			return false
 		end
 
-		return false
+		return true
 	end,
 
 	-- Combat

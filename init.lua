@@ -25,7 +25,7 @@ mobs:register_mob("mob_beaver:beaver", {
 	stepheight = 0.5,
 	fly = true,
 	fly_in = {"default:water_source", "default:river_water_source", "mcl_core:water_source", "mcl_core:river_water"},
-	fall_speed = 0,
+	fall_speed = -10,
 	fall_damage = true,
 	water_damage = 0,
 	lava_damage = 5,
@@ -87,11 +87,13 @@ mobs:register_mob("mob_beaver:beaver", {
 		-- Initialize custom state if needed
 		if not self.beaver_state then
 			self.beaver_state = "idle"
+			self.anim = nil
 		end
 
 		self.beaver_timer = (self.beaver_timer or 0) + dtime
 
 		if self.beaver_state == "idle" then
+			self.anim = nil -- Reset animation state so standard AI can override
 			if self.beaver_timer > 1 then
 				self.beaver_timer = 0
 				-- Randomly decide to look for a tree
@@ -129,11 +131,13 @@ mobs:register_mob("mob_beaver:beaver", {
 							self.target_tree = reachable_trees[math.random(1, #reachable_trees)]
 						else
 							self.beaver_state = "idle"
+							self.anim = nil
 							return true
 						end
 					else
 						-- No trees found, go back to idle
 						self.beaver_state = "idle"
+						self.anim = nil
 						return true
 					end
 				else
@@ -167,7 +171,7 @@ mobs:register_mob("mob_beaver:beaver", {
 				end
 				self.object:set_velocity(vel)
 				if not self.anim or self.anim ~= "walk" then
-					self:set_animation("walk")
+					mobs:set_animation(self, "walk")
 					self.anim = "walk"
 				end
 			end
@@ -176,6 +180,11 @@ mobs:register_mob("mob_beaver:beaver", {
 		elseif self.beaver_state == "gnawing" then
 			-- Stop moving
 			self.object:set_velocity({x=0, y=self.object:get_velocity().y or 0, z=0})
+
+			if not self.anim or self.anim ~= "gnaw" then
+				mobs:set_animation(self, "gnaw")
+				self.anim = "gnaw"
+			end
 
 			if self.beaver_timer > 1 then
 				self.beaver_timer = 0
@@ -204,6 +213,7 @@ mobs:register_mob("mob_beaver:beaver", {
 					else
 						-- Tree disappeared before we finished gnawing
 						self.beaver_state = "idle"
+						self.anim = nil
 					end
 				end
 				self.target_tree = nil
@@ -214,6 +224,7 @@ mobs:register_mob("mob_beaver:beaver", {
 		elseif self.beaver_state == "building_dam" then
 			if not self.carried_log then
 				self.beaver_state = "idle"
+				self.anim = nil
 				return
 			end
 
@@ -287,6 +298,7 @@ mobs:register_mob("mob_beaver:beaver", {
 					end
 				else
 					self.beaver_state = "idle"
+					self.anim = nil
 					return
 				end
 			end
@@ -305,6 +317,7 @@ mobs:register_mob("mob_beaver:beaver", {
 					-- Dam is fully built or we couldn't find a spot
 					self.dam_blueprint = nil
 					self.beaver_state = "idle"
+					self.anim = nil
 					return
 				end
 			end
@@ -317,6 +330,7 @@ mobs:register_mob("mob_beaver:beaver", {
 				self.carried_log = nil
 				self.target_dam_pos = nil
 				self.beaver_state = "idle"
+				self.anim = nil
 			else
 				-- Keep moving
 				local dir = vector.direction(pos, self.target_dam_pos)
@@ -339,12 +353,12 @@ mobs:register_mob("mob_beaver:beaver", {
 				local cvel = self.object:get_velocity()
 				if cvel and (cvel.y > 0.1 or cvel.y < -0.1) then
 					if not self.anim or self.anim ~= "swim" then
-						self:set_animation("swim")
+						mobs:set_animation(self, "swim")
 						self.anim = "swim"
 					end
 				else
 					if not self.anim or self.anim ~= "walk" then
-						self:set_animation("walk")
+						mobs:set_animation(self, "walk")
 						self.anim = "walk"
 					end
 				end

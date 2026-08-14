@@ -109,8 +109,8 @@ mobs:register_mob("mob_beaver:beaver", {
 					self.beaver_timer = 0
 					-- Find a tree nearby
 					local radius = 15
-					local min_pos = vector.subtract(pos, radius)
-					local max_pos = vector.add(pos, radius)
+					local min_pos = {x = pos.x - radius, y = pos.y - radius, z = pos.z - radius}
+					local max_pos = {x = pos.x + radius, y = pos.y + radius, z = pos.z + radius}
 					local trees = minetest.find_nodes_in_area(min_pos, max_pos, {"group:tree"})
 
 					if #trees > 0 then
@@ -230,8 +230,8 @@ mobs:register_mob("mob_beaver:beaver", {
 
 			if not self.dam_blueprint or #self.dam_blueprint == 0 then
 				local radius = 30
-				local min_pos = vector.subtract(pos, radius)
-				local max_pos = vector.add(pos, radius)
+				local min_pos = {x = pos.x - radius, y = pos.y - radius, z = pos.z - radius}
+				local max_pos = {x = pos.x + radius, y = pos.y + radius, z = pos.z + radius}
 				local water_nodes = minetest.find_nodes_in_area(min_pos, max_pos, {"group:water"})
 
 				if #water_nodes > 0 then
